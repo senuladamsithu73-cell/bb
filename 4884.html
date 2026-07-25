@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Midnight Archive | Premium Gothic Memory Book</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* ==========================================================================
+           1. CORE DESIGN SYSTEM & DARK ELEGANT GOTHIC PALETTE
+           ========================================================================== */
+        :root {
+            --matte-black: #111111;
+            --charcoal-grey: #2F2F2F;
+            --ash-grey: #D9D9D9;
+            --pure-white: #FFFFFF;
+            --silver-accent: #C0C0C0;
+            --silver-muted: #8E8E8E;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(192, 192, 192, 0.25);
+            --silver-glow: rgba(192, 192, 192, 0.15);
+
+            --font-calligraphy: 'Great Vibes', cursive;
+            --font-cinzel: 'Cinzel', serif;
+            --font-garamond: 'Cormorant Garamond', serif;
+            --font-playfair: 'Playfair Display', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--matte-black);
+            color: var(--ash-grey);
+            font-family: var(--font-garamond);
+            font-size: 18px;
+            overflow-x: hidden;
+        }
+
+        body {
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: radial-gradient(circle at 50% 20%, #1a1a1a 0%, var(--matte-black) 80%);
+        }
+
+        /* Ambient Floating Particles Layer */
+        #ambient-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Gothic Architectural Ray & Shadow Background */
+        .gothic-bg-arch {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.12;
+            background-image: 
+                radial-gradient(ellipse at top, rgba(255,255,255,0.15) 0%, transparent 70%),
+                linear-gradient(to right, var(--charcoal-grey) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--charcoal-grey) 1px, transparent 1px);
+            background-size: 100% 100%, 90px 90px, 90px 90px;
+        }
+
+        /* Book Navigation Controls */
+        .page-navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(17, 17, 17, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 10px 24px;
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 15px var(--silver-glow);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--ash-grey);
+            font-family: var(--font-cinzel);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 6px 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            color: var(--pure-white);
+            text-shadow: 0 0 8px var(--silver-accent);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            font-family: var(--font-cinzel);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: var(--silver-muted);
+        }
+
+        /* Container & Page Viewport */
+        .archive-viewport {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px 100px 20px;
+        }
+
+        .archive-page {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .archive-page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Gothic Typography */
+        .gothic-title {
+            font-family: var(--font-cinzel);
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            color: var(--pure-white);
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px var(--silver-glow);
+        }
+
+        .gothic-subtitle {
+            font-family: var(--font-cinzel);
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--silver-muted);
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .silver-highlight {
+            color: var(--pure-white);
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Silver Gothic Dividers */
+        .silver-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            color: var(--silver-accent);
+            width: 100%;
+            opacity: 0.7;
+        }
+
+        .silver-divider::before, .silver-divider::after {
+            content: '';
+            height: 1px;
+            width: 80px;
+            background: linear-gradient(to right, transparent, var(--silver-accent), transparent);
+        }
+
+        /* ==========================================================================
+           2. FROSTED GLASS CARDS & SPECIAL DISPLAY
+           ========================================================================== */
+        .frosted-gothic-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 35px 30px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 0 15px var(--silver-glow);
+            transition: all 0.4s ease;
+            overflow: hidden;
+        }
+
+        .frosted-gothic-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--silver-accent);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 20px var(--silver-glow);
+        }
+
+        /* Metallic Corner Accents */
+        .frosted-gothic-card::before, .frosted-gothic-card::after {
+            content: '❖';
+            position: absolute;
+            font-size: 0.8rem;
+            color: var(--silver-muted);
+        }
+        .frosted-gothic-card::before { top: 10px; left: 12px; }
+        .frosted-gothic-card::after { bottom: 10px; right: 12px; }
+
+        .card-rose-header {
+            text-align: center;
+            color: var(--silver-accent);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            text-shadow: 0 0 8px var(--silver-glow);
+        }
+
+        .card-head-title {
+            font-family: var(--font-cinzel);
+            font-size: 1.15rem;
+            letter-spacing: 1.5px;
+            color: var(--pure-white);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .card-body-text {
+            font-family: var(--font-garamond);
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: var(--ash-grey);
+            text-align: center;
+        }
+
+        /* Special Larger Feature Cards */
+        .frosted-gothic-card.special-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(47, 47, 47, 0.2) 100%);
+            border: 1px solid rgba(192, 192, 192, 0.4);
+            text-align: center;
+        }
+
+        .special-card .card-head-title {
+            font-size: 1.35rem;
+            color: var(--pure-white);
+            text-shadow: 0 0 10px var(--silver-glow);
+        }
+
+        /* ==========================================================================
+           3. PAGE SPECIFIC LAYOUTS
+           ========================================================================== */
+
+        /* PAGE 1: ARCHIVE GATEWAY */
+        .portal-container {
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .cathedral-window-icon {
+            font-size: 3.5rem;
+            color: var(--silver-accent);
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 12px var(--silver-glow));
+        }
+
+        .pin-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0 10px 0;
+            cursor: pointer;
+        }
+
+        .pin-digit {
+            width: 50px;
+            height: 60px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            font-family: var(--font-cinzel);
+            font-size: 1.8rem;
+            color: var(--pure-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .pin-digit.filled {
+            border-color: var(--silver-accent);
+            box-shadow: 0 0 10px var(--silver-glow);
+        }
+
+        .hidden-pin-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pin-hint {
+            font-size: 0.85rem;
+            color: var(--silver-muted);
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+
+        .btn-enter {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--pure-white);
+            padding: 12px 36px;
+            font-family: var(--font-cinzel);
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .btn-enter:hover {
+            border-color: var(--silver-accent);
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px var(--silver-glow);
+        }
+
+        .error-text {
+            color: #e57373;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            height: 18px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        /* PAGE 2 & 3: FRIENDSHIP CARDS MASONRY GRID */
+        .cards-masonry {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            width: 100%;
+        }
+
+        /* PAGE 4: LETTER PAGE WITH HANDWRITTEN FONT */
+        .desk-scene {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 55px 45px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), inset 0 0 20px var(--silver-glow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Subtle Candle Accent */
+        .candle-container {
+            position: absolute;
+            top: 25px;
+            right: 35px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .candle-flame {
+            width: 8px;
+            height: 16px;
+            background: radial-gradient(ellipse at bottom, #fff 0%, var(--silver-accent) 60%, transparent 100%);
+            border-radius: 50% 50% 35% 35%;
+            filter: drop-shadow(0 0 8px var(--silver-accent));
+            animation: flicker 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); opacity: 0.85; }
+            100% { transform: scale(1.1) rotate(1deg); opacity: 1; }
+        }
+
+        .candle-stick {
+            width: 12px;
+            height: 40px;
+            background: linear-gradient(to right, #3a3a3a, var(--charcoal-grey));
+            border-radius: 2px;
+        }
+
+        .letter-scroll {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(192, 192, 192, 0.15);
+            padding: 40px 35px;
+            border-radius: 8px;
+            width: 100%;
+            /* Handwritten Calligraphy Font restricted exclusively to final letter */
+            font-family: var(--font-calligraphy);
+            font-size: 1.85rem;
+            line-height: 1.8;
+            color: var(--pure-white);
+            text-shadow: 0 0 2px rgba(255,255,255,0.2);
+        }
+
+        .letter-scroll p {
+            margin-bottom: 22px;
+        }
+
+        /* PAGE 5: LUXURY GIFT UNWRAP */
+        .gift-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+        }
+
+        .gothic-gift-box {
+            width: 160px;
+            height: 160px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.4s ease;
+        }
+
+        .gothic-gift-box:hover {
+            transform: scale(1.05);
+        }
+
+        .gift-box-cube {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--silver-accent);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7), inset 0 0 15px var(--silver-glow);
+            position: relative;
+        }
+
+        .silver-ribbon-v {
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 24px; height: 100%;
+            background: linear-gradient(90deg, var(--charcoal-grey) 0%, var(--silver-accent) 50%, var(--charcoal-grey) 100%);
+        }
+
+        .silver-ribbon-h {
+            position: absolute;
+            top: 50%; left: 0; transform: translateY(-50%);
+            width: 100%; height: 24px;
+            background: linear-gradient(180deg, var(--charcoal-grey) 0%, var(--silver-accent) 50%, var(--charcoal-grey) 100%);
+        }
+
+        .silver-bow {
+            position: absolute;
+            top: -20px; left: 50%; transform: translateX(-50%);
+            width: 50px; height: 30px;
+            background: var(--silver-accent);
+            border-radius: 50% 50% 0 0;
+            box-shadow: 0 0 12px var(--silver-glow);
+        }
+
+        .bunny-gift-reveal {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: softUnwrap 0.8s ease forwards;
+        }
+
+        @keyframes softUnwrap {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .svg-bunny-gothic {
+            width: 180px;
+            height: 180px;
+            filter: drop-shadow(0 0 15px var(--silver-glow));
+            animation: bunnyFloat 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes bunnyFloat {
+            0% { transform: translateY(0) rotate(-1deg); }
+            100% { transform: translateY(-6px) rotate(1deg); }
+        }
+
+        .silver-sign {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--silver-accent);
+            color: var(--pure-white);
+            padding: 12px 35px;
+            border-radius: 8px;
+            font-family: var(--font-cinzel);
+            font-weight: 600;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px var(--silver-glow);
+        }
+
+        /* PAGE 6: BALCONY MOONLIGHT FINALE */
+        .balcony-card {
+            width: 100%;
+            max-width: 750px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--silver-accent);
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 25px var(--silver-glow);
+            position: relative;
+        }
+
+        .moon-icon {
+            font-size: 3rem;
+            color: var(--silver-accent);
+            margin-bottom: 25px;
+            text-shadow: 0 0 20px var(--pure-white);
+        }
+
+        .equation-text {
+            font-family: var(--font-cinzel);
+            font-size: clamp(1.3rem, 3.5vw, 2.1rem);
+            color: var(--pure-white);
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--silver-glow);
+        }
+
+        .final-badge-text {
+            display: inline-block;
+            font-family: var(--font-cinzel);
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            color: var(--pure-white);
+            padding: 12px 40px;
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+            letter-spacing: 4px;
+            margin-top: 20px;
+            text-shadow: 0 0 8px var(--silver-glow);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            .archive-viewport { padding: 40px 15px 90px 15px; }
+            .frosted-gothic-card { padding: 25px 20px; }
+            .desk-scene { padding: 35px 20px; }
+            .letter-scroll { padding: 25px 20px; font-size: 1.5rem; }
+            .pin-digit { width: 42px; height: 52px; font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Floating Dust & Particles Canvas -->
+    <canvas id="ambient-canvas"></canvas>
+
+    <!-- Cathedral Background Architecture Texture -->
+    <div class="gothic-bg-arch"></div>
+
+    <!-- MAIN BOOK ARCHIVE VIEWPORT -->
+    <div class="archive-viewport">
+
+        <!-- ==========================================================================
+           PAGE 1: PORTAL ARCHIVE ENTRANCE
+           ========================================================================== -->
+        <div class="archive-page active" id="page-1">
+            <div class="frosted-gothic-card portal-container">
+                <div class="cathedral-window-icon">
+                    <i class="fa-solid fa-church"></i>
+                </div>
+                <h1 class="gothic-title">The Midnight Archive</h1>
+                <p class="gothic-subtitle">A Luxury Friendship Sanctuary</p>
+
+                <p class="card-body-text" style="margin-bottom: 20px;">
+                    Welcome to our preserved memories. Enter the key to open the vault.
+                </p>
+
+                <div class="pin-wrapper" id="pin-wrapper">
+                    <div class="pin-digit"></div>
+                    <div class="pin-digit"></div>
+                    <div class="pin-digit"></div>
+                    <div class="pin-digit"></div>
+                </div>
+                <input type="tel" id="gate-pin" class="hidden-pin-input" maxlength="4" autofocus>
+
+                <p class="pin-hint">Hint: "The day we became best friends (1208)"</p>
+                <button class="btn-enter" id="btn-gate-enter">Unlock Vault ✦</button>
+                <div class="error-text" id="pin-error">Incorrect passcode. Please try again.</div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+           PAGE 2: FIRST FRIENDSHIP MESSAGES
+           ========================================================================== -->
+        <div class="archive-page" id="page-2">
+            <h1 class="gothic-title">Preserved Memories</h1>
+            <p class="gothic-subtitle">Chapter I • Our Unbreakable Foundation</p>
+
+            <div class="cards-masonry">
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">The Best Person</div>
+                    <p class="card-body-text">You are truly the <span class="silver-highlight">best person</span> I have ever met in my entire life.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">Time Cherished</div>
+                    <p class="card-body-text"><span class="silver-highlight">32 weeks and 5 days</span> of knowing you, growing together, and sharing life.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">Hours of Joy</div>
+                    <p class="card-body-text"><span class="silver-highlight">5,496 hours</span> of friendship filled with conversations, laughter, and trust.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">A Dream Realized</div>
+                    <p class="card-body-text">I always wanted a best friend like in stories, but finding you was <span class="silver-highlight">better than anything</span> I could have ever imagined.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">June 18 Memory</div>
+                    <p class="card-body-text">The best day as best friends 🤍—a moment I will <span class="silver-highlight">treasure forever</span>.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">Sacred Trust</div>
+                    <p class="card-body-text">The trust we share, every memory captured, and the <span class="silver-highlight">comfort of true understanding</span>.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">Always Listening</div>
+                    <p class="card-body-text">Thank you for listening to my thoughts and <span class="silver-highlight">genuinely caring</span> about my happiness.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">Sincere Apology</div>
+                    <p class="card-body-text">Feeling deeply sorry for my mistakes. I promise to always <span class="silver-highlight">understand your side better</span>.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">Unwavering Kindness</div>
+                    <p class="card-body-text">You stayed kind, stayed patient, and kept bringing the <span class="silver-highlight">same beautiful energy</span>.</p>
+                </div>
+
+                <div class="frosted-gothic-card">
+                    <div class="card-rose-header">🌹</div>
+                    <div class="card-head-title">Protecting Your Heart</div>
+                    <p class="card-body-text">Trusting that you won't leave, and always making sure to <span class="silver-highlight">protect your heart</span>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+           PAGE 3: SPECIAL FEATURED MESSAGES CARDS
+           ========================================================================== -->
+        <div class="archive-page" id="page-3">
+            <h1 class="gothic-title">Sacred Declarations</h1>
+            <p class="gothic-subtitle">Chapter II • Pillars of Friendship</p>
+
+            <div class="cards-masonry" style="max-width: 900px;">
+                <div class="frosted-gothic-card special-card">
+                    <div class="card-rose-header">🤍</div>
+                    <div class="card-head-title">You Are My Best Friend</div>
+                    <div class="silver-divider">🪶</div>
+                    <p class="card-body-text">The most precious bond I hold, standing strong through every season.</p>
+                </div>
+
+                <div class="frosted-gothic-card special-card">
+                    <div class="card-rose-header">🌍</div>
+                    <div class="card-head-title">You Are My World</div>
+                    <div class="silver-divider">🪶</div>
+                    <p class="card-body-text">An irreplaceable presence that lights up every corner of my life.</p>
+                </div>
+
+                <div class="frosted-gothic-card special-card">
+                    <div class="card-rose-header">🐰</div>
+                    <div class="card-head-title">Forever My Bunny</div>
+                    <div class="silver-divider">🪶</div>
+                    <p class="card-body-text">Always my unique, kind, and wonderful best friend.</p>
+                </div>
+
+                <div class="frosted-gothic-card special-card">
+                    <div class="card-rose-header">∞</div>
+                    <div class="card-head-title">No Replacements</div>
+                    <div class="silver-divider">🪶</div>
+                    <p class="card-body-text">No one in this world could ever match your heart or take your place.</p>
+                </div>
+
+                <div class="frosted-gothic-card special-card" style="grid-column: 1 / -1;">
+                    <div class="card-rose-header">🤍</div>
+                    <div class="card-head-title">Best Friends Forever</div>
+                    <div class="silver-divider">🪶</div>
+                    <p class="card-body-text">A promise of equal effort, unwavering loyalty, and everlasting care.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+           PAGE 4: THE HANDWRITTEN LETTER
+           ========================================================================== -->
+        <div class="archive-page" id="page-4">
+            <h1 class="gothic-title">One Last Message From Me 🤍✨</h1>
+            <p class="gothic-subtitle">A Final Gentle Reminder 🌙</p>
+
+            <div class="desk-scene">
+                <!-- Subtle Candle Accent -->
+                <div class="candle-container">
+                    <div class="candle-flame"></div>
+                    <div class="candle-stick"></div>
+                </div>
+
+                <!-- Exclusively Handwritten Calligraphy Font -->
+                <div class="letter-scroll">
+                    <p>Dear Ruhani (Bunny) 🐰🤍,</p>
+                    <p>Thank you for staying by my side and for never leaving me, even during the moments when I was not the easiest person to understand. 🫶✨</p>
+                    <p>Every memory, every conversation, and every little moment with you will always have a special place in my heart. 🤍</p>
+                    <p>I hope you achieve every dream you have 🌟. Chase your goals, live the life you always wished for, and never stop believing in yourself. 🚀💫</p>
+                    <p>I hope you achieve your BMW dream too 🚘✨ and everything your heart desires.</p>
+                    <p>Even if one day I am not there beside you, I will always wish for your happiness, success, and a beautiful future. 🌍🤍</p>
+                    <p>Keep smiling, keep shining, Bunny 🐰✨. You deserve all the happiness in the world. 🌷</p>
+                    <p style="text-align: right; margin-top: 30px;">With warmth, Senula ✨</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+           PAGE 5: ELEGANT GIFT BOX
+           ========================================================================== -->
+        <div class="archive-page" id="page-5">
+            <h1 class="gothic-title">A Special Gift For Bunny ✨🐰</h1>
+            <p class="gothic-subtitle">Tap the box to unwrap your surprise</p>
+
+            <div class="gift-section">
+                <div class="gothic-gift-box" id="gift-box">
+                    <div class="silver-bow"></div>
+                    <div class="gift-box-cube">
+                        <div class="silver-ribbon-v"></div>
+                        <div class="silver-ribbon-h"></div>
+                    </div>
+                </div>
+
+                <div class="bunny-gift-reveal" id="bunny-reveal">
+                    <!-- SVG Dark Gothic Bunny -->
+                    <svg class="svg-bunny-gothic" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="75" cy="45" rx="12" ry="38" fill="#D9D9D9" stroke="#C0C0C0" stroke-width="1.5" />
+                        <ellipse cx="75" cy="45" rx="5" ry="22" fill="#2F2F2F" />
+                        <ellipse cx="125" cy="45" rx="12" ry="38" fill="#D9D9D9" stroke="#C0C0C0" stroke-width="1.5" />
+                        <ellipse cx="125" cy="45" rx="5" ry="22" fill="#2F2F2F" />
+                        <circle cx="100" cy="110" r="48" fill="#D9D9D9" stroke="#C0C0C0" stroke-width="1.5" />
+                        <circle cx="75" cy="118" r="6" fill="#B0B0B0" />
+                        <circle cx="125" cy="118" r="6" fill="#B0B0B0" />
+                        <circle cx="82" cy="104" r="4" fill="#111111" />
+                        <circle cx="118" cy="104" r="4" fill="#111111" />
+                        <circle cx="83" cy="102" r="1.5" fill="#FFFFFF" />
+                        <circle cx="119" cy="102" r="1.5" fill="#FFFFFF" />
+                        <polygon points="97,112 103,112 100,116" fill="#2F2F2F" />
+                        <path d="M 95 120 Q 100 124 105 120" stroke="#111111" stroke-width="1.5" fill="none" />
+                    </svg>
+
+                    <div class="silver-sign">Hi Mommy 😂🐰</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================================
+           PAGE 6: BALCONY MOONLIGHT FINALE
+           ========================================================================== -->
+        <div class="archive-page" id="page-6">
+            <div class="balcony-card">
+                <div class="moon-icon">
+                    <i class="fa-solid fa-moon"></i>
+                </div>
+
+                <div class="equation-text">
+                    🐰🤍 Bunny + Hipatuwa = Ruhani + Senula 🤍🐰
+                </div>
+
+                <div class="silver-divider">🪶 ✦ 🪶</div>
+
+                <p class="card-body-text" style="max-width: 600px; margin: 25px auto; line-height: 1.9;">
+                    Thank you for choosing me as your best friend. Thank you for trusting me, staying with me, understanding me, and never giving up on me. Every laugh, memory, and conversation with you is treasured forever.
+                </p>
+
+                <div class="final-badge-text">
+                    ✨ Best Friends Forever ✨
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOOK NAVIGATION CONTROLS -->
+    <div class="page-navigation" id="nav-bar" style="display: none;">
+        <button class="nav-btn" id="prev-btn" disabled><i class="fa-solid fa-chevron-left"></i> Prev</button>
+        <span class="page-indicator" id="page-indicator">I / V</span>
+        <button class="nav-btn" id="next-btn">Next <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <!-- ==========================================================================
+       JAVASCRIPT ARCHITECTURE & ANIMATIONS
+       ========================================================================== -->
+    <script>
+        /* --------------------------------------------------------------------------
+           1. AMBIENT PARTICLES & FLOATING FEATHERS CANVAS
+           -------------------------------------------------------------------------- */
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+
+        function initCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+
+            particles = [];
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2 + 0.8,
+                    isFeather: Math.random() > 0.75,
+                    vy: Math.random() * 0.35 + 0.15,
+                    vx: Math.sin(Math.random() * Math.PI) * 0.25,
+                    alpha: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+
+        function renderParticles() {
+            ctx.clearRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.y += p.vy;
+                p.x += Math.sin(p.y * 0.008) * 0.25;
+
+                if (p.y > height) {
+                    p.y = -10;
+                    p.x = Math.random() * width;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+
+                if (p.isFeather) {
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.y * 0.015));
+                    ctx.fillStyle = '#D9D9D9';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 1.2, 5, Math.PI / 4, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#C0C0C0';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            });
+
+            requestAnimationFrame(renderParticles);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        renderParticles();
+
+        /* --------------------------------------------------------------------------
+           2. PASSCODE VAULT UNLOCK (PAGE 1)
+           -------------------------------------------------------------------------- */
+        const gatePinInput = document.getElementById('gate-pin');
+        const pinWrapper = document.getElementById('pin-wrapper');
+        const pinDigits = pinWrapper.querySelectorAll('.pin-digit');
+        const btnEnter = document.getElementById('btn-gate-enter');
+        const pinError = document.getElementById('pin-error');
+        const navBar = document.getElementById('nav-bar');
+
+        const PASSCODE = "1208";
+
+        pinWrapper.addEventListener('click', () => gatePinInput.focus());
+
+        gatePinInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            updatePinUI(val);
+            if (val.length === 4) checkPasscode(val);
+        });
+
+        function updatePinUI(val) {
+            pinDigits.forEach((digit, i) => {
+                if (i < val.length) {
+                    digit.textContent = val[i];
+                    digit.classList.add('filled');
+                } else {
+                    digit.textContent = '';
+                    digit.classList.remove('filled');
+                }
+            });
+        }
+
+        btnEnter.addEventListener('click', () => checkPasscode(gatePinInput.value));
+
+        function checkPasscode(val) {
+            if (val === PASSCODE) {
+                pinError.style.opacity = '0';
+                navBar.style.display = 'flex';
+                goToPage(2);
+            } else {
+                pinError.style.opacity = '1';
+                gatePinInput.value = '';
+                updatePinUI('');
+            }
+        }
+
+        /* --------------------------------------------------------------------------
+           3. BOOK PAGE TURN NAVIGATION
+           -------------------------------------------------------------------------- */
+        let currentPage = 1;
+        const totalPages = 6;
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const pageIndicator = document.getElementById('page-indicator');
+
+        const pageRoman = ["I", "II", "III", "IV", "V", "VI"];
+
+        function goToPage(pageIndex) {
+            if (pageIndex < 1 || pageIndex > totalPages) return;
+
+            const currentEl = document.getElementById(`page-${currentPage}`);
+            const nextEl = document.getElementById(`page-${pageIndex}`);
+
+            currentEl.classList.remove('active');
+            setTimeout(() => {
+                currentPage = pageIndex;
+                nextEl.classList.add('active');
+                updateNavState();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 300);
+        }
+
+        function updateNavState() {
+            prevBtn.disabled = currentPage <= 2;
+            nextBtn.disabled = currentPage === totalPages;
+            pageIndicator.textContent = `${pageRoman[currentPage - 2] || 'I'} / ${pageRoman[totalPages - 2]}`;
+        }
+
+        prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+        nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+
+        /* --------------------------------------------------------------------------
+           4. GIFT UNWRAPPING ACTION (PAGE 5)
+           -------------------------------------------------------------------------- */
+        const giftBox = document.getElementById('gift-box');
+        const bunnyReveal = document.getElementById('bunny-reveal');
+
+        giftBox.addEventListener('click', () => {
+            giftBox.style.display = 'none';
+            bunnyReveal.style.display = 'flex';
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 70,
+                    spread: 60,
+                    origin: { y: 0.6 },
+                    colors: ['#FFFFFF', '#C0C0C0', '#8E8E8E']
+                });
+            }
+        });
+    </script>
+</body>
+</html>
